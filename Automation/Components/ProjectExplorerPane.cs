@@ -343,11 +343,13 @@ namespace Automation.Components
                 ?? _window.Automation.GetDesktop().FindAllChildren(cf => cf.ByName("DropDown")).FirstOrDefault(e => !e.IsOffscreen);
         }
 
+        // Direct children of the tree only. From 1.1 the tree starts with a "References" node whose
+        // libraries have their own (empty) Pin Maps, Flows, Bins etc., which a descendant search finds first
         private AutomationElement FindTopNode(AutomationElement tree, string pageName, TimeSpan timeout)
         {
             return Retry.WhileNull(() =>
-                _assistant.FindByName(tree, pageName),
-                timeout).Result.OrThrow($"Top-level item '{pageName}'");
+                tree.FindFirstChild(cf => cf.ByName(pageName).And(cf.ByControlType(ControlType.TreeItem))),
+                timeout, ignoreException: true).Result.OrThrow($"Top-level item '{pageName}'");
         }
 
         // The DotNetBar tree has no UIA expand, but its MSAA state is reliable. Every way of expanding

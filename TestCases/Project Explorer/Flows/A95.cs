@@ -14,7 +14,7 @@ using Test_Cases.Login;
 namespace Test_Cases.Project_Explorer.Flows
 {
     [TestClass]
-    [TestTags("Project_Explorer", "Flows", "Positive", "Automated", "1.0")]
+    [TestTags("Project_Explorer", "Flows", "Positive", "Smoke", "Automated", "1.0")]
     [TestLinkIds("tFJ-95")]
 
     public class A95 : BaseTest
@@ -79,6 +79,9 @@ namespace Test_Cases.Project_Explorer.Flows
             Thread.Sleep(5000);
             Console.WriteLine("STEP 4 - Wait done");
 
+            for (int attempt = 1; attempt <= DatalogRecoveryAttempts && !dc.IsAvailable(); attempt++)
+                RecoverDatalogClient(flowPage, dc, attempt);
+
             DatalogResult result = dc.CaptureAndSave(
                 projectName: projectName,
                 version: version,
@@ -90,6 +93,25 @@ namespace Test_Cases.Project_Explorer.Flows
             Console.WriteLine($"Sites: {result.Summary.Status.Count}");
 
             return result;
+        }
+
+        private const int DatalogRecoveryAttempts = 2;
+
+        // Known issue: the Datalog Client sometimes does not load after Start Debug. Clicking
+        // "Validate Project" on the ribbon (next to New Project / Open Project), waiting, then
+        // validating the flow sheet again and restarting the debug brings it back
+        private static void RecoverDatalogClient(Flow flowPage, DatalogClient dc, int attempt)
+        {
+            System.Console.WriteLine($"Datalog Client not loaded - recovery attempt {attempt}: " +
+                                     "Validate Project, re-validate flow, Start Debug");
+
+            dc.ValidateProject();
+
+            flowPage.ClickValidate();
+            Thread.Sleep(2000);
+
+            flowPage.ClickStartDebug();
+            Thread.Sleep(5000);
         }
 
         // Opens and saves the sheet of each flow named in a "call" row of the saved flow sheet,

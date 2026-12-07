@@ -66,6 +66,30 @@ namespace Automation.Components
             return richText;
         }
 
+        // True when the Datalog Client window and its text box can be found. Sometimes the
+        // Datalog Client is not loaded after Start Debug; callers can recover and retry
+        public bool IsAvailable()
+        {
+            try
+            {
+                return GetDatalogWindow() != null;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Datalog Client not available: {ex.Message}");
+                return false;
+            }
+        }
+
+        // Known issue: the Datalog Client sometimes does not load after Start Debug. Clicking
+        // "Validate Project" on the ribbon (next to New Project / Open Project) and waiting brings
+        // it back once the flow is validated and debugged again
+        public void ValidateProject(int waitMs = 10000)
+        {
+            new RibbonPane(_window, _assistant).ClickRibbonButton("Validate Project");
+            Thread.Sleep(waitMs);
+        }
+
         public string GetDCResults()
         {
             var datalog = GetDatalogWindow();
