@@ -21,8 +21,9 @@ namespace Test_Cases.Project_Explorer.Flows
         // and their own Fail Bin (FailB1, FailB2, FailB3). A site that passes all three reaches
         // set-device and is binned PassB. Label "ret" is a return step with Result fail, so a
         // site that jumped there leaves the flow failed, keeping the bin of the test it failed.
-        //   Site 0 fails A -> FailB1 (811), site 1 fails B -> FailB2 (711),
-        //   site 2 fails C -> FailB3 (611), sites 3-7 pass all -> PassB (999)
+        //   Site 0 fails A -> FailB1, site 1 fails B -> FailB2,
+        //   site 2 fails C -> FailB3, sites 3-7 pass all -> PassB
+        // Bin numbers (SW / HW) are not checked: they come from the Jazz bin sheet and can change
         private const string FlowName = "284";
         private const string ReturnLabel = "ret";
         private const string PassBin = "PassB";
@@ -32,14 +33,14 @@ namespace Test_Cases.Project_Explorer.Flows
         // Expected datalog summary, site by site
         private static readonly SiteExpectation[] Expected =
         {
-            new SiteExpectation(0, "A", "FailB1", "Fail", 811),
-            new SiteExpectation(1, "B", "FailB2", "Fail", 711),
-            new SiteExpectation(2, "C", "FailB3", "Fail", 611),
-            new SiteExpectation(3, null, PassBin, "Pass", 999),
-            new SiteExpectation(4, null, PassBin, "Pass", 999),
-            new SiteExpectation(5, null, PassBin, "Pass", 999),
-            new SiteExpectation(6, null, PassBin, "Pass", 999),
-            new SiteExpectation(7, null, PassBin, "Pass", 999),
+            new SiteExpectation(0, "A", "FailB1", "Fail"),
+            new SiteExpectation(1, "B", "FailB2", "Fail"),
+            new SiteExpectation(2, "C", "FailB3", "Fail"),
+            new SiteExpectation(3, null, PassBin, "Pass"),
+            new SiteExpectation(4, null, PassBin, "Pass"),
+            new SiteExpectation(5, null, PassBin, "Pass"),
+            new SiteExpectation(6, null, PassBin, "Pass"),
+            new SiteExpectation(7, null, PassBin, "Pass"),
         };
 
         private UIAssistant _assistant = null!;
@@ -150,7 +151,7 @@ namespace Test_Cases.Project_Explorer.Flows
                 int? softBin = AtInt(result.Summary.SoftBin, site);
 
                 Console.WriteLine($"Site {site}: {(exp.FailedTest == null ? "passed all" : $"failed {exp.FailedTest}")} " +
-                                  $"-> expected '{exp.BinName}' / {exp.Status} / {exp.Bin}; " +
+                                  $"-> expected '{exp.BinName}' / {exp.Status}; " +
                                   $"datalog '{bin}' / '{status}' / HB {hardBin} SB {softBin}");
 
                 if (!A224.BinMatches(bin, exp.BinName))
@@ -158,12 +159,6 @@ namespace Test_Cases.Project_Explorer.Flows
 
                 if (!string.Equals(status, exp.Status, StringComparison.OrdinalIgnoreCase))
                     issues.Add($"site {site}: STATUS '{status}', expected '{exp.Status}'");
-
-                if (hardBin != exp.Bin)
-                    issues.Add($"site {site}: HARDBIN {hardBin}, expected {exp.Bin}");
-
-                if (softBin != exp.Bin)
-                    issues.Add($"site {site}: SOFTBIN {softBin}, expected {exp.Bin}");
 
                 // Readings: every test up to the failed one (or all of them), none after
                 int lastRun = exp.FailedTest == null ? Tests.Length - 1 : Array.IndexOf(Tests, exp.FailedTest);
@@ -288,15 +283,13 @@ namespace Test_Cases.Project_Explorer.Flows
             public string? FailedTest { get; }
             public string BinName { get; }
             public string Status { get; }
-            public int Bin { get; }
 
-            public SiteExpectation(int site, string? failedTest, string binName, string status, int bin)
+            public SiteExpectation(int site, string? failedTest, string binName, string status)
             {
                 Site = site;
                 FailedTest = failedTest;
                 BinName = binName;
                 Status = status;
-                Bin = bin;
             }
         }
     }

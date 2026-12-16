@@ -15,7 +15,7 @@ namespace Test_Cases.Project_Explorer.Flows
 {
     [TestClass]
     [TestTags("Project_Explorer", "Flows", "Positive", "Automated", "1.0")]
-    [TestLinkIds("tFJ-215", "tFJ-234", "tFJ-235", "tFJ-237")]
+    [TestLinkIds("tFJ-234")]
     public class A234 : BaseTest
     {
         // Fixture: this flow has a goto that jumps over this test

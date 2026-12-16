@@ -15,7 +15,7 @@ namespace Test_Cases.Project_Explorer.Flows
 {
     [TestClass]
     [TestTags("Project_Explorer", "Flows", "Positive", "Automated", "1.0")]
-    [TestLinkIds("tFJ-225")]
+    [TestLinkIds("tFJ-225", "tFJ-215")]
     public class A225 : BaseTest
     {
         // Fixture: the first test-limit row has a Fail Path to the last step ("done") and bins

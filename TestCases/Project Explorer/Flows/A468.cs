@@ -7,11 +7,14 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading;
+using Test_Cases.Attributes;
 using Test_Cases.Login;
 
 namespace Test_Cases.Project_Explorer.Flows
 {
     [TestClass]
+    [TestTags("Project_Explorer", "Flows", "Positive", "Automated", "1.0")]
+    [TestLinkIds("tFJ-468")]
     public class SelectBin : BaseTest
     {
         private UIAssistant _assistant = null!;
@@ -51,7 +54,7 @@ namespace Test_Cases.Project_Explorer.Flows
         }
 
         [TestMethod]
-        public void SelectFailBin()
+        public void Select_Fail_Bin()
         {
             _projectExplorer.OpenPage("Bins");
 

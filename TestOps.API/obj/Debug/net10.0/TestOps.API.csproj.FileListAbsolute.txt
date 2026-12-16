@@ -67,3 +67,16 @@ C:\Users\maymtan\AppData\Local\Temp\claude\C--Users-maymtan-MM-Studio\5f2d4613-5
 C:\Users\maymtan\AppData\Local\Temp\claude\C--Users-maymtan-MM-Studio\5f2d4613-5d28-4dfc-87ca-b2b1c2c2f0de\scratchpad\apibuild\TestOps.API.runtimeconfig.json
 C:\Users\maymtan\AppData\Local\Temp\claude\C--Users-maymtan-MM-Studio\5f2d4613-5d28-4dfc-87ca-b2b1c2c2f0de\scratchpad\apibuild\TestOps.API.dll
 C:\Users\maymtan\AppData\Local\Temp\claude\C--Users-maymtan-MM-Studio\5f2d4613-5d28-4dfc-87ca-b2b1c2c2f0de\scratchpad\apibuild\TestOps.API.pdb
+C:\Users\maymtan\MM_Studio\TestOps.API\bin\Debug\net10.0\TestOps.API.staticwebassets.runtime.json
+C:\Users\maymtan\MM_Studio\TestOps.API\bin\Debug\net10.0\TestOps.API.runtimeconfig.dev.json
+C:\Users\maymtan\MM_Studio\TestOps.API\obj\Debug\net10.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.lib.module.js
+C:\Users\maymtan\MM_Studio\TestOps.API\obj\Debug\net10.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.js
+C:\Users\maymtan\MM_Studio\TestOps.API\obj\Debug\net10.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.Config.js
+C:\Users\maymtan\MM_Studio\TestOps.API\obj\Debug\net10.0\HotReload\browser-tools-key.public.json
+C:\Users\maymtan\MM_Studio\TestOps.API\obj\Debug\net10.0\HotReload\browser-tools-key.private.json
+C:\Users\maymtan\MM_Studio\TestOps.API\obj\Debug\net10.0\jsmodules\jsmodules.build.manifest.json
+C:\Users\maymtan\MM_Studio\TestOps.API\obj\Debug\net10.0\scopedcss\scopedcss.cache
+C:\Users\maymtan\MM_Studio\TestOps.API\obj\Debug\net10.0\compressed\grloynl7bt-{0}-rjdcloqhyr-rjdcloqhyr.gz
+C:\Users\maymtan\MM_Studio\TestOps.API\obj\Debug\net10.0\compressed\xqmwf9abe5-{0}-3mkss764gx-3mkss764gx.gz
+C:\Users\maymtan\MM_Studio\TestOps.API\obj\Debug\net10.0\compressed\hqlsb9osys-{0}-j1ysqm8v3j-j1ysqm8v3j.gz
+C:\Users\maymtan\MM_Studio\TestOps.API\obj\Debug\net10.0\compressed\ts8ypmfh4u-{0}-s4lgjzma9z-s4lgjzma9z.gz

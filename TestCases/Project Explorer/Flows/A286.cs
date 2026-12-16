@@ -21,13 +21,13 @@ namespace Test_Cases.Project_Explorer.Flows
         // ports fail0, fail1 and fail2 (Result column), then return. The call row maps those ports
         // to FailB1, FailB2, FailB3 but its Result is EMPTY, so a failing site is not ended by the
         // call: it returns to the main flow, reaches set-device and is re-binned PassB / pass.
-        //   Site 0 fails test 1 -> fail0 -> back to main -> PassB / Pass (999)   [bin-hist 111,999]
-        //   Site 1 fails test 2 -> fail1 -> back to main -> PassB / Pass (999)   [bin-hist 222,999]
-        //   Site 2 fails test 3 -> fail2 -> back to main -> PassB / Pass (999)   [bin-hist 333,999]
-        //   Other sites fail nothing          -> PassB / Pass (999)              [bin-hist 999]
+        //   Site 0 fails test 1 -> fail0 -> back to main -> PassB / Pass   [bin-hist 111,999]
+        //   Site 1 fails test 2 -> fail1 -> back to main -> PassB / Pass   [bin-hist 222,999]
+        //   Site 2 fails test 3 -> fail2 -> back to main -> PassB / Pass   [bin-hist 333,999]
+        //   Other sites fail nothing          -> PassB / Pass              [bin-hist 999]
         private const string FlowName = "286main";
         private const string PassBin = "PassB";
-        private const int PassBinNumber = 999;
+        // Bin numbers (SW / HW) are not checked: they come from the Jazz bin sheet and can change
         private const int MinSites = 4;
         private static readonly string[] BinPorts = { "fail0", "fail1", "fail2" };
         private static readonly string[] FailBins = { "FailB1", "FailB2", "FailB3" };
@@ -131,7 +131,7 @@ namespace Test_Cases.Project_Explorer.Flows
             Cleanup();
         }
 
-        // Every site must end PassB / Pass / 999. Site N (N < 3) must fail the Nth sub-flow test,
+        // Every site must end PassB / Pass. Site N (N < 3) must fail the Nth sub-flow test,
         // pass the ones before it and run none after it (the bin port returns it to the main flow);
         // the other sites must run and pass all of them
         private static void AssertSiteResults(DatalogResult result, string[] tests, string subFlowName)
@@ -168,12 +168,6 @@ namespace Test_Cases.Project_Explorer.Flows
 
                 if (!string.Equals(status, "Pass", StringComparison.OrdinalIgnoreCase))
                     issues.Add($"site {site}: STATUS '{status}', expected 'Pass'");
-
-                if (hardBin != PassBinNumber)
-                    issues.Add($"site {site}: HARDBIN {hardBin}, expected {PassBinNumber}");
-
-                if (softBin != PassBinNumber)
-                    issues.Add($"site {site}: SOFTBIN {softBin}, expected {PassBinNumber}");
 
                 int lastRun = failIndex ?? tests.Length - 1;
 

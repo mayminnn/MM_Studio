@@ -245,11 +245,31 @@ namespace Automation.Components
                 .ToList();
         }
 
+        // How long to wait for a disabled Validate / Start Debug button to become enabled, e.g.
+        // while "Validate Project" or a previous debug run is still busy
+        private static readonly TimeSpan ButtonEnabledTimeout = TimeSpan.FromSeconds(60);
+
+        // Re-finds the button on each poll (the sheet editor can be rebuilt meanwhile) and returns
+        // it once it is enabled
+        private AutomationElement WaitUntilEnabled(Func<AutomationElement?> find, string buttonName)
+        {
+            AutomationElement? button = Retry.WhileNull(() =>
+            {
+                AutomationElement? b = find();
+                return b != null && b.IsEnabled ? b : null;
+            }, ButtonEnabledTimeout, TimeSpan.FromMilliseconds(500), ignoreException: true).Result;
+
+            if (button == null)
+                throw new Exception($"{buttonName} button not found or still disabled after " +
+                                    $"{ButtonEnabledTimeout.TotalSeconds:0} s");
+
+            return button;
+        }
+
         public void ClickValidate()
         {
-            var sheetEditor = GetSheetEditor();
-            var validateBtn = _assistant.FindByName(sheetEditor, "Validate");
-            if (validateBtn == null) throw new Exception("Validate button not found");
+            var validateBtn = WaitUntilEnabled(
+                () => _assistant.FindByName(GetSheetEditor(), "Validate", timeout: 2), "Validate");
 
             validateBtn.AsButton().Invoke();
 
@@ -261,13 +281,10 @@ namespace Automation.Components
 
         public void ClickStartDebug()
         {
-            var sheetEditor = GetSheetEditor();
-
-            var startDebugGroup = _assistant.FindByName(sheetEditor, "Start Debug");
-            if (startDebugGroup == null) throw new Exception("Start Debug group not found");
-
-            var startDebugButton = startDebugGroup.FindFirstDescendant(cf => cf.ByControlType(ControlType.SplitButton));
-            if (startDebugButton == null) throw new Exception("Start Debug SplitButton not found");
+            var startDebugButton = WaitUntilEnabled(
+                () => _assistant.FindByName(GetSheetEditor(), "Start Debug", timeout: 2)
+                    ?.FindFirstDescendant(cf => cf.ByControlType(ControlType.SplitButton)),
+                "Start Debug");
 
             startDebugButton.AsButton().Invoke();
 
