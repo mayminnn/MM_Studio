@@ -34,41 +34,16 @@ namespace Test_Cases
             }
         }
 
-        // Error shown for a wrong username or password; 1.1 added the "Failed to login: " prefix
-        public static string InvalidCredentialsMessage
-        {
-            get
-            {
-                switch (InstallerRelease)
-                {
-                    case "1.0":
-                        return "Invalid username or password.";
-                    case "1.1":
-                        return "Failed to login: Invalid username or password.";
-                    default:
-                        throw new NotSupportedException(
-                            $"Unknown installer version '{InstallerVersion}'. Expected 1.0.x or 1.1.x.");
-                }
-            }
-        }
+        // Login errors are the same in 1.0 and 1.1. The earlier 1.1 wording is kept commented out
+        // below; if the versions differ again, switch on InstallerRelease.
 
-        // Error shown when the username is left blank
-        public static string EmptyUsernameMessage
-        {
-            get
-            {
-                switch (InstallerRelease)
-                {
-                    case "1.0":
-                        return "Username / password cannot be empty!";
-                    case "1.1":
-                        return "Failed to login: Username is empty.";
-                    default:
-                        throw new NotSupportedException(
-                            $"Unknown installer version '{InstallerVersion}'. Expected 1.0.x or 1.1.x.");
-                }
-            }
-        }
+        // Error shown for a wrong username or password
+        public static string InvalidCredentialsMessage => "Invalid username or password.";
+        // 1.1: "Failed to login: Invalid username or password."
+
+        // Error shown when the username or password is left blank
+        public static string EmptyUsernameMessage => "Username / password cannot be empty!";
+        // 1.1: "Failed to login: Username is empty."
 
         private static string Read(string variable, string fallback)
         {

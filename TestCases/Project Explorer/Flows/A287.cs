@@ -22,13 +22,13 @@ namespace Test_Cases.Project_Explorer.Flows
         // Unlike A286 the call row has NO Fail Bin and NO Result, so the bin ports are not mapped
         // to any bin and a failing site is not ended by the call: it returns to the main flow,
         // reaches set-device and is binned PassB / pass.
-        //   Site 0 fails test 1 -> fail0 -> back to main -> PassB / Pass (999)
-        //   Site 1 fails test 2 -> fail1 -> back to main -> PassB / Pass (999)
-        //   Site 2 fails test 3 -> fail2 -> back to main -> PassB / Pass (999)
-        //   Sites 3-7 fail nothing           -> PassB / Pass (999)
+        //   Site 0 fails test 1 -> fail0 -> back to main -> PassB / Pass
+        //   Site 1 fails test 2 -> fail1 -> back to main -> PassB / Pass
+        //   Site 2 fails test 3 -> fail2 -> back to main -> PassB / Pass
+        //   Sites 3-7 fail nothing           -> PassB / Pass
         private const string FlowName = "287main";
         private const string PassBin = "PassB";
-        private const int PassBinNumber = 999;
+        // Bin numbers (SW / HW) are not checked: they come from the Jazz bin sheet and can change
         private const int SiteCount = 8;
         private static readonly string[] BinPorts = { "fail0", "fail1", "fail2" };
 
@@ -126,7 +126,7 @@ namespace Test_Cases.Project_Explorer.Flows
             Cleanup();
         }
 
-        // Every site must end PassB / Pass / 999. Site N (N < 3) must fail the Nth sub-flow test,
+        // Every site must end PassB / Pass. Site N (N < 3) must fail the Nth sub-flow test,
         // pass the ones before it and run none after it (the bin port returns it to the main flow);
         // the other sites must run and pass all of them
         private static void AssertSiteResults(DatalogResult result, string[] tests, string subFlowName)
@@ -163,12 +163,6 @@ namespace Test_Cases.Project_Explorer.Flows
 
                 if (!string.Equals(status, "Pass", StringComparison.OrdinalIgnoreCase))
                     issues.Add($"site {site}: STATUS '{status}', expected 'Pass'");
-
-                if (hardBin != PassBinNumber)
-                    issues.Add($"site {site}: HARDBIN {hardBin}, expected {PassBinNumber}");
-
-                if (softBin != PassBinNumber)
-                    issues.Add($"site {site}: SOFTBIN {softBin}, expected {PassBinNumber}");
 
                 int lastRun = failIndex ?? tests.Length - 1;
 

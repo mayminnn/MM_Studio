@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { Table, Tag, Spin, Select, Space } from "antd";
+import type { Key } from "react";
+import { Table, Tag, Spin, Select, Space, Button, Modal, Radio, message } from "antd";
+import { SaveOutlined } from "@ant-design/icons";
 import axios from "axios";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { wasNotRun } from "../utils/resultStatus";
 import { formatDuration } from "../utils/duration";
+import { saveFile } from "../utils/saveFile";
 
 type TestRunResult = {
   id: string;
@@ -41,11 +44,65 @@ type ExecutionGroup = {
   notRun: number;
 };
 
+type SaveFormat = "json" | "csv";
+
+const csvCell = (value: unknown) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+
+// e.g. 20261209_1435, for file names
+const fileStamp = (d = new Date()) => {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
+};
+
+const safeFileName = (s: string) => s.replace(/[\\/:*?"<>|]+/g, "_").trim() || "Execution";
+
+// Full results of each selected run, with its summary: everything needed to review it offline
+const toJson = (runs: ExecutionGroup[], results: TestRunResult[]) =>
+  JSON.stringify(
+    {
+      exportedAt: new Date().toISOString(),
+      runs: runs.map(run => ({
+        ...run,
+        results: results.filter(r => r.runId === run.runId),
+      })),
+    },
+    null,
+    2
+  );
+
+// One row per test result. Output logs are left out (multi-line, very long); use JSON for those
+const toCsv = (runs: ExecutionGroup[], results: TestRunResult[]) => {
+  const header = [
+    "Run ID", "Suite", "Installer", "Project", "Version", "Executed At",
+    "Test ID", "Test Name", "Status", "Duration", "Error",
+  ];
+
+  const rows = runs.flatMap(run =>
+    results
+      .filter(r => r.runId === run.runId)
+      .map(r => [
+        run.runId, run.suiteName, run.installerVersion, run.projectName, run.version,
+        new Date(r.executedAt).toLocaleString(),
+        r.className, r.displayName, r.status, formatDuration(r.durationMs), r.error,
+      ])
+  );
+
+  // BOM so Excel opens it as UTF-8
+  return "﻿" + [header, ...rows].map(r => r.map(csvCell).join(",")).join("\r\n");
+};
+
 export default function Executions() {
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
   const [groups, setGroups] = useState<ExecutionGroup[]>([]);
+  const [results, setResults] = useState<TestRunResult[]>([]);
+
+  // Runs ticked for Save As
+  const [selectedRunIds, setSelectedRunIds] = useState<Key[]>([]);
+  const [saveOpen, setSaveOpen] = useState(false);
+  const [saveFormat, setSaveFormat] = useState<SaveFormat>("json");
+  const [saving, setSaving] = useState(false);
 
   // Installer filter lives in the URL so the Reports page can link here (?installer=1.0)
   const [searchParams, setSearchParams] = useSearchParams();
@@ -64,6 +121,38 @@ export default function Executions() {
     ? groups.filter(g => g.installerVersion === installerFilter)
     : groups;
 
+  // Only runs still shown count, so changing the Installer filter never saves hidden runs
+  const selectedRuns = visibleGroups.filter(g => selectedRunIds.includes(g.runId));
+  const selectedResultCount = selectedRuns.reduce((n, g) => n + g.total, 0);
+
+  const handleSave = async () => {
+    if (selectedRuns.length === 0) return;
+
+    const name = selectedRuns.length === 1
+      ? `${safeFileName(selectedRuns[0].suiteName)}_${fileStamp(new Date(selectedRuns[0].executedAt))}`
+      : `Executions_${selectedRuns.length}_runs_${fileStamp()}`;
+
+    setSaving(true);
+
+    try {
+      const saved = saveFormat === "json"
+        ? await saveFile(toJson(selectedRuns, results), `${name}.json`,
+            "application/json", ".json", "Execution results (JSON)")
+        : await saveFile(toCsv(selectedRuns, results), `${name}.csv`,
+            "text/csv;charset=utf-8", ".csv", "Execution results (CSV)");
+
+      if (saved) {
+        message.success(`Saved ${selectedRuns.length} run(s), ${selectedResultCount} test result(s)`);
+        setSaveOpen(false);
+      }
+    } catch (err) {
+      console.error(err);
+      message.error("Could not save the file");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   useEffect(() => {
     loadExecutions();
   }, []);
@@ -77,6 +166,7 @@ export default function Executions() {
       );
 
       const data = res.data;
+      setResults(data);
 
       // 🔥 GROUP BY runId
       const map = new Map<string, ExecutionGroup>();
@@ -150,9 +240,41 @@ export default function Executions() {
             onChange={setInstallerFilter}
             options={installers.map(i => ({ value: i, label: i }))}
           />
+          <Button
+            icon={<SaveOutlined />}
+            disabled={selectedRuns.length === 0}
+            onClick={() => setSaveOpen(true)}
+            title="Tick runs in the table, then save their results to a local file"
+          >
+            Save As{selectedRuns.length > 0 ? ` (${selectedRuns.length})` : ""}
+          </Button>
         </Space>
 
     </div>
+
+      <Modal
+        title="Save execution results"
+        open={saveOpen}
+        okText="Save"
+        confirmLoading={saving}
+        onOk={handleSave}
+        onCancel={() => setSaveOpen(false)}
+      >
+        <p>
+          {selectedRuns.length} run(s) selected, {selectedResultCount} test result(s).
+        </p>
+        <Radio.Group
+          value={saveFormat}
+          onChange={e => setSaveFormat(e.target.value)}
+          style={{ display: "flex", flexDirection: "column", gap: 8 }}
+        >
+          <Radio value="json">JSON: full results, including each test's output log and error</Radio>
+          <Radio value="csv">CSV (Excel): one row per test, without output logs</Radio>
+        </Radio.Group>
+        <p style={{ marginTop: 12, color: "#888", fontSize: 12 }}>
+          Chrome and Edge let you choose the folder and file name; other browsers save to Downloads.
+        </p>
+      </Modal>
 
       {loading ? (
         <Spin />
@@ -160,8 +282,14 @@ export default function Executions() {
         <Table
           rowKey="runId"
           dataSource={visibleGroups}
+          rowSelection={{
+            selectedRowKeys: selectedRunIds,
+            onChange: keys => setSelectedRunIds(keys),
+          }}
           onRow={(record) => ({
-            onClick: () => {
+            onClick: (e) => {
+              // Ticking the checkbox selects the run; it must not open it
+              if ((e.target as HTMLElement).closest(".ant-table-selection-column")) return;
               navigate(`/executions/${record.runId}`);
             },
             // Rows open the run, so make them look and act like links

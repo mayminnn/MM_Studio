@@ -12,6 +12,7 @@ namespace Test_Cases.Project_Explorer.Flows
 {
     [TestClass]
     [TestTags("Project_Explorer", "Flows", "Negative", "Automated", "1.0")]
+    [TestLinkIds("tFJ-472")]
     public class CreateDuplicateFlowSheet : BaseTest
     {
         // Every project already has a Default sheet
@@ -76,9 +77,9 @@ namespace Test_Cases.Project_Explorer.Flows
 
             _projectExplorer.CloseNewSheetDialogIfOpen();
 
-            Console.WriteLine("------------------------------------------");
+            Console.WriteLine("---------------------------------");
             Console.WriteLine("| DUPLICATE FLOW SHEET REJECTED |");
-            Console.WriteLine("------------------------------------------");
+            Console.WriteLine("---------------------------------");
 
             Cleanup();
         }

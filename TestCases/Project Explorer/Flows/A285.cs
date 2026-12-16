@@ -21,10 +21,11 @@ namespace Test_Cases.Project_Explorer.Flows
         // out through bin ports fail0, fail1 and fail2 (Result column). The call row maps those
         // ports, in order, to FailB1, FailB2, FailB3 with Result fail. A site that fails nothing in the
         // sub-flow returns to the main flow and reaches set-device, binned PassB with Result pass.
-        //   Site 0 fails A -> fail0 -> FailB1 / Fail (811)
-        //   Site 1 fails B -> fail1 -> FailB2 / Fail (711)
-        //   Site 2 fails C -> fail2 -> FailB3 / Fail (611)
-        //   Sites 3-7 fail nothing         -> PassB  / Pass (999)
+        //   Site 0 fails A -> fail0 -> FailB1 / Fail
+        //   Site 1 fails B -> fail1 -> FailB2 / Fail
+        //   Site 2 fails C -> fail2 -> FailB3 / Fail
+        //   Sites 3-7 fail nothing         -> PassB  / Pass
+        // Bin numbers (SW / HW) are not checked: they come from the Jazz bin sheet and can change
         private const string FlowName = "285main";
         private const string PassBin = "PassB";
         private static readonly string[] Tests = { "A", "B", "C" };
@@ -33,14 +34,14 @@ namespace Test_Cases.Project_Explorer.Flows
 
         private static readonly SiteExpectation[] Expected =
         {
-            new SiteExpectation(0, "A", "fail0", "FailB1", "Fail", 811),
-            new SiteExpectation(1, "B", "fail1", "FailB2", "Fail", 711),
-            new SiteExpectation(2, "C", "fail2", "FailB3", "Fail", 611),
-            new SiteExpectation(3, null, null, PassBin, "Pass", 999),
-            new SiteExpectation(4, null, null, PassBin, "Pass", 999),
-            new SiteExpectation(5, null, null, PassBin, "Pass", 999),
-            new SiteExpectation(6, null, null, PassBin, "Pass", 999),
-            new SiteExpectation(7, null, null, PassBin, "Pass", 999),
+            new SiteExpectation(0, "A", "fail0", "FailB1", "Fail"),
+            new SiteExpectation(1, "B", "fail1", "FailB2", "Fail"),
+            new SiteExpectation(2, "C", "fail2", "FailB3", "Fail"),
+            new SiteExpectation(3, null, null, PassBin, "Pass"),
+            new SiteExpectation(4, null, null, PassBin, "Pass"),
+            new SiteExpectation(5, null, null, PassBin, "Pass"),
+            new SiteExpectation(6, null, null, PassBin, "Pass"),
+            new SiteExpectation(7, null, null, PassBin, "Pass"),
         };
 
         private UIAssistant _assistant = null!;
@@ -170,12 +171,6 @@ namespace Test_Cases.Project_Explorer.Flows
 
                 if (!string.Equals(status, exp.Status, StringComparison.OrdinalIgnoreCase))
                     issues.Add($"site {exp.Site}: STATUS '{status}', expected '{exp.Status}'");
-
-                if (hardBin != exp.Bin)
-                    issues.Add($"site {exp.Site}: HARDBIN {hardBin}, expected {exp.Bin}");
-
-                if (softBin != exp.Bin)
-                    issues.Add($"site {exp.Site}: SOFTBIN {softBin}, expected {exp.Bin}");
 
                 // Readings: every test up to the failed one (or all of them), none after, because
                 // the bin port returns the site to the main flow straight away
@@ -338,11 +333,9 @@ namespace Test_Cases.Project_Explorer.Flows
             public string? BinPort { get; }
             public string BinName { get; }
             public string Status { get; }
-            public int Bin { get; }
 
-            public SiteExpectation(int site, string? failedTest, string? binPort, string binName, string status, int bin)
+            public SiteExpectation(int site, string? failedTest, string? binPort, string binName, string status)
             {
-                Bin = bin;
                 Site = site;
                 FailedTest = failedTest;
                 BinPort = binPort;

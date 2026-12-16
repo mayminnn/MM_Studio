@@ -15,7 +15,7 @@ namespace Test_Cases.Project_Explorer.Flows
 {
     [TestClass]
     [TestTags("Project_Explorer", "Flows", "Positive", "Automated", "1.0")]
-    [TestLinkIds("tFJ-224")]
+    [TestLinkIds("tFJ-224", "tFJ-215")]
     public class A224 : BaseTest
     {
         // Fixture: an early test-limit row has a Pass Path to a label and bins passing sites
